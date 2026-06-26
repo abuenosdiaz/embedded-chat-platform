@@ -1,0 +1,14 @@
+model_list:
+  - model_name: "langflow-example"
+    litellm_params:
+      model: "langflow/my-model"
+
+litellm_settings:
+  callbacks: ["langfuse"]
+
+# NOTE: PREAA wires LiteLLM to LangFlow through a custom_provider_map handler
+# (packages/litellm/custom/langflow_handler.py) that depends on a separate
+# "helper backend" service to resolve model -> flow mappings. That service is
+# out of scope for this stack today. Once Anurag decides how model -> flow
+# routing should work here, port that handler (or a simpler version of it) in
+# and add it back to litellm_settings.custom_provider_map.

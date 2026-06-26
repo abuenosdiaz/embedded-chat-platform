@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+
+# env files (never commit real secrets)
+.env
+.env.local
+deploy/config/.env.psql
+deploy/config/.env.redis
+deploy/config/.env.minio
+deploy/config/.env.clickhouse
+deploy/config/.env.langflow
+deploy/config/.env.litellm
+deploy/config/.env.langfuse
+deploy/config/.env.keycloak
+packages/*/.env
+
+# next.js
+.next/
+out/
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
