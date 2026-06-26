@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>CBR Widget Test Embed</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        max-width: 720px;
+        margin: 60px auto;
+        padding: 0 24px;
+        color: #212121;
+        line-height: 1.6;
+      }
+      h1 { margin-bottom: 4px; }
+      .meta { color: #666; font-size: 14px; margin-bottom: 24px; }
+      pre {
+        background: #f5f5f5;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>CBR Recovery Program</h1>
+    <p class="meta">Test page — the chat widget in the bottom-right is loaded from admin-v2.</p>
+
+    <p>This page simulates a customer's website. The only thing they add is:</p>
+    <pre>&lt;script&gt;
+  window.widgetId = "cbr-prod";
+  window.widgetApiBase = "http://localhost:3019";
+&lt;/script&gt;
+&lt;script src="http://localhost:3019/widget-loader.js" async&gt;&lt;/script&gt;</pre>
+
+    <p>Try sending a message — it should stream a response. The system prompt, bot name, welcome message, and colors all come from the config stored in admin-v2's database.</p>
+    <p>Edit them at <a href="/widgets/cbr-prod">/widgets/cbr-prod</a> and refresh this page to see the changes.</p>
+
+    <script>
+      window.widgetId = "cbr-prod";
+      window.widgetApiBase = "http://localhost:3019";
+    </script>
+    <script src="/widget-loader.js" async></script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.sample
+.next/
+node_modules/
+out/
+build/

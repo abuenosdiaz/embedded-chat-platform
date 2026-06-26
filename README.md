@@ -8,8 +8,8 @@ only runs the services this architecture needs, instead of PREAA's full stack
 
 ## Ownership
 
-- **Ariel** — embedded chat widget experience (`packages/dashboard` today, the
-  widget itself next)
+- **Ariel** — embedded chat widget experience (`packages/admin-v2`'s widget
+  config + the `deep-chat`-based embed script)
 - **Anurag** — backend services (LiteLLM, LangFlow, Langfuse, Keycloak)
 
 ## Structure
@@ -20,8 +20,16 @@ deploy/                  # docker-compose stack: litellm, langflow, langfuse, ke
   config/                # env samples + litellm.yaml (copy .sample -> real file, fill in secrets)
   postgres-init/         # creates the langflow/litellm databases on first boot
 packages/
-  dashboard/              # Next.js embedded chat config dashboard (NextAuth + Keycloak)
+  admin-v2/               # widget config dashboard (Next.js + Prisma + NextAuth/Keycloak)
+    public/widget-loader.js  # embeddable widget script, renders via deep-chat
+    prisma/schema.prisma     # WidgetConfig model (bot name, theme, LangFlow flow id, ...)
 ```
+
+`packages/admin-v2` manages per-site widget configs (bot name, welcome message,
+theme colors, which LangFlow flow + system prompt it talks to, streaming on/off)
+backed by Postgres via Prisma, and proxies chat requests through to LangFlow.
+It also has read-only pages for LangFlow flows, LiteLLM models/keys, and
+Langfuse projects.
 
 ## Getting started
 
@@ -53,14 +61,21 @@ packages/
 3. Run the dashboard:
 
    ```bash
-   cd packages/dashboard
-   cp .env.sample .env.local   # fill in Keycloak client id/secret once configured
+   cd packages/admin-v2
+   cp .env.sample .env.local   # fill in LangFlow/LiteLLM/Langfuse + Keycloak client values
    npm install
-   npm run dev
+   npx prisma migrate deploy   # creates the WidgetConfig table
+   npm run dev                 # runs on :3019
    ```
 
-   Dashboard runs at http://localhost:3000 by default — change the port or
-   Langfuse's port if you run both at once.
+   Sign-in is gated by Keycloak (`src/proxy.ts` — Next.js 16 renamed
+   `middleware.ts` to `proxy.ts`). The widget config GET endpoint
+   (`/api/widgets/[id]`) and the chat proxy (`/api/widgets/[id]/chat`) are
+   intentionally left public since third-party pages call them directly,
+   unauthenticated, via `widget-loader.js`.
+
+4. Try the embed: open `http://localhost:3019/test-embed.html` after creating
+   a widget at `/widgets/new`.
 
 ## Known follow-ups
 
@@ -71,6 +86,6 @@ packages/
   should work here before porting that handler over.
 - Keycloak runs in `start-dev` mode with an ephemeral dev database — fine for
   getting started, not for anything beyond local dev.
-- `packages/dashboard` is currently just the NextAuth/Keycloak-authenticated
-  shell. Widget config screens (allowed origins, LiteLLM keys, LangFlow flow
-  selection) still need to be built.
+- `widget-loader.js` loads `deep-chat` from a CDN (unpkg) at runtime rather
+  than bundling it — fine for kicking off, but worth revisiting (self-host or
+  pin a version) before this goes anywhere production-facing.
