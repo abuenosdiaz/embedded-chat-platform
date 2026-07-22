@@ -1,12 +1,22 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
+
+type WidgetRow = {
+  id: string;
+  botName: string;
+  welcomeMsg: string;
+  themeJson: Record<string, string>;
+  streaming: boolean;
+  langflowId: string;
+  systemPrompt: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
 
 export const dynamic = "force-dynamic";
 
 export default async function WidgetsPage() {
-  const widgets = await prisma.widgetConfig.findMany({
-    orderBy: { updatedAt: "desc" },
-  });
+  const widgets = await db<WidgetRow[]>`SELECT * FROM "WidgetConfig" ORDER BY "updatedAt" DESC`;
 
   return (
     <div className="p-8">

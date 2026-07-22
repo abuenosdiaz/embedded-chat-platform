@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { WidgetForm } from "@/components/WidgetForm";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,7 @@ export default async function EditWidgetPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const widget = await prisma.widgetConfig.findUnique({ where: { id } });
+  const [widget] = await db`SELECT * FROM "WidgetConfig" WHERE "id" = ${id}`;
   if (!widget) notFound();
 
   return (

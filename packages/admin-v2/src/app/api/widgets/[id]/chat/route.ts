@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
 
 const PROMPT_COMPONENT_ID = "Prompt-8ax1V";
 
@@ -20,7 +20,7 @@ export async function POST(
   const { id } = await params;
   const { message } = await req.json();
 
-  const widget = await prisma.widgetConfig.findUnique({ where: { id } });
+  const [widget] = await db`SELECT * FROM "WidgetConfig" WHERE "id" = ${id}`;
   if (!widget) {
     return NextResponse.json({ error: "widget not found" }, { status: 404, headers: corsHeaders });
   }

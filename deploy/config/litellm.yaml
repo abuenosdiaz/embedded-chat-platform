@@ -1,7 +1,4 @@
-model_list:
-  - model_name: "langflow-example"
-    litellm_params:
-      model: "langflow/my-model"
+model_list: []
 
 litellm_settings:
   callbacks: ["langfuse"]
@@ -12,3 +9,9 @@ litellm_settings:
 # out of scope for this stack today. Once Anurag decides how model -> flow
 # routing should work here, port that handler (or a simpler version of it) in
 # and add it back to litellm_settings.custom_provider_map.
+#
+# model_list is intentionally empty - LiteLLM validates every entry here at
+# startup and crashes if its provider isn't registered (this is what broke
+# the original "langflow-example" placeholder model). Add real models via
+# the admin UI or this file once they use a provider LiteLLM actually knows
+# about (STORE_MODEL_IN_DB=True persists UI-added models to Postgres).
